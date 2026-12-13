@@ -62,8 +62,8 @@ Every item below is wired end to end: it reads and writes the database, and it i
 ## Run it locally
 
 ```bash
-git clone <this repo>
-cd horus-air-booking
+git clone https://github.com/ahmed-ghalwash/horus-air.git
+cd horus-air
 cp .env.example .env      # then change SESSION_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
 npm run setup             # install, generate the client, create the SQLite schema, seed
 npm run dev               # http://localhost:3000
