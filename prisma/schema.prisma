@@ -1,0 +1,199 @@
+// Horus Air - data model
+// SQLite for local development and one-command demo runs.
+// Swapping to PostgreSQL is a provider change plus `prisma migrate`.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Airport {
+  id         Int      @id @default(autoincrement())
+  iata       String   @unique
+  icao       String?
+  name       String
+  city       String
+  country    String
+  timezone   String   @default("Africa/Cairo")
+  lat        Float
+  lon        Float
+  routeOrigins    Route[]  @relation("RouteOrigin")
+  routeDestinations Route[] @relation("RouteDestination")
+}
+
+model Aircraft {
+  id           Int      @id @default(autoincrement())
+  registration String   @unique
+  model        String
+  manufacturer String
+  economyRows  Int
+  businessRows Int
+  seatsTotal   Int
+  flights      Flight[]
+}
+
+model Route {
+  id            Int      @id @default(autoincrement())
+  originId      Int
+  destinationId Int
+  distanceKm    Int
+  durationMin   Int
+  popular       Boolean  @default(false)
+  origin        Airport  @relation("RouteOrigin", fields: [originId], references: [id])
+  destination   Airport  @relation("RouteDestination", fields: [destinationId], references: [id])
+  flights       Flight[]
+
+  @@unique([originId, destinationId])
+}
+
+model Flight {
+  id           Int                 @id @default(autoincrement())
+  flightNumber String
+  routeId      Int
+  aircraftId   Int
+  departureAt  DateTime
+  arrivalAt    DateTime
+  status       String              @default("SCHEDULED")
+  delayMin     Int                 @default(0)
+  gate         String?
+  terminal     String?
+  economyBase  Int
+  route        Route               @relation(fields: [routeId], references: [id])
+  aircraft     Aircraft            @relation(fields: [aircraftId], references: [id])
+  fares        Fare[]
+  seats        Seat[]
+  bookings     Booking[]
+  statusEvents FlightStatusEvent[]
+
+  @@unique([flightNumber, departureAt])
+  @@index([routeId, departureAt])
+  @@index([departureAt])
+}
+
+model Fare {
+  id           Int     @id @default(autoincrement())
+  flightId     Int
+  brand        String
+  price        Int
+  seatsLeft    Int
+  checkedBagKg Int
+  cabinBagKg   Int
+  refundable   Boolean
+  changeFee    Int
+  flight       Flight  @relation(fields: [flightId], references: [id], onDelete: Cascade)
+
+  @@unique([flightId, brand])
+}
+
+model Seat {
+  id        Int        @id @default(autoincrement())
+  flightId  Int
+  number    String
+  row       Int
+  letter    String
+  cabin     String
+  position  String
+  isExit    Boolean    @default(false)
+  extraFee  Int        @default(0)
+  status    String     @default("AVAILABLE")
+  flight    Flight     @relation(fields: [flightId], references: [id], onDelete: Cascade)
+  passenger Passenger?
+
+  @@unique([flightId, number])
+  @@index([flightId, status])
+}
+
+model Booking {
+  id             Int                @id @default(autoincrement())
+  pnr            String             @unique
+  status         String             @default("CONFIRMED")
+  brand          String
+  flightId       Int
+  userId         Int?
+  contactEmail   String
+  contactPhone   String
+  passengerCount Int
+  fareTotal      Int
+  taxes          Int
+  seatFees       Int
+  serviceFee     Int
+  totalAmount    Int
+  refundAmount   Int                @default(0)
+  paymentMethod  String
+  paymentRef     String
+  milesEarned    Int                @default(0)
+  createdAt      DateTime           @default(now())
+  cancelledAt    DateTime?
+  flight         Flight             @relation(fields: [flightId], references: [id])
+  user           User?              @relation(fields: [userId], references: [id])
+  passengers     Passenger[]
+  milesTx        MilesTransaction[]
+
+  @@index([contactEmail])
+}
+
+model Passenger {
+  id            Int      @id @default(autoincrement())
+  bookingId     Int
+  type          String   @default("ADULT")
+  firstName     String
+  lastName      String
+  dob           String
+  nationality   String
+  passport      String?
+  seatId        Int?     @unique
+  ticketNumber  String
+  checkedIn     Boolean  @default(false)
+  boardingGroup String?
+  boardedAt     DateTime?
+  booking       Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  seat          Seat?    @relation(fields: [seatId], references: [id])
+}
+
+model User {
+  id            Int                @id @default(autoincrement())
+  email         String             @unique
+  name          String
+  passwordHash  String
+  loyaltyNumber String             @unique
+  miles         Int                @default(0)
+  tier          String             @default("BLUE")
+  createdAt     DateTime           @default(now())
+  bookings      Booking[]
+  milesTx       MilesTransaction[]
+}
+
+model MilesTransaction {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  bookingId   Int?
+  miles       Int
+  kind        String
+  description String
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  booking     Booking? @relation(fields: [bookingId], references: [id])
+}
+
+model FlightStatusEvent {
+  id        Int      @id @default(autoincrement())
+  flightId  Int
+  status    String
+  note      String?
+  createdAt DateTime @default(now())
+  flight    Flight   @relation(fields: [flightId], references: [id], onDelete: Cascade)
+}
+
+model ChatMessage {
+  id        Int      @id @default(autoincrement())
+  sessionId String
+  role      String
+  content   String
+  createdAt DateTime @default(now())
+
+  @@index([sessionId])
+}

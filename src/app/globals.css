@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --gold: #d9a94a;
+  --gold-soft: #f0ce85;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-ink text-sand antialiased;
+  background-image:
+    radial-gradient(1100px 600px at 12% -10%, rgba(217, 169, 74, 0.16), transparent 60%),
+    radial-gradient(900px 500px at 90% 0%, rgba(47, 184, 166, 0.12), transparent 55%),
+    radial-gradient(800px 600px at 50% 110%, rgba(217, 169, 74, 0.08), transparent 60%);
+  background-attachment: fixed;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-white/10 bg-white/[0.035] shadow-card backdrop-blur-sm;
+  }
+  .card-hover {
+    @apply transition duration-300 hover:-translate-y-0.5 hover:border-gold/40 hover:bg-white/[0.055];
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-gold {
+    @apply btn bg-gradient-to-b from-goldsoft to-gold text-ink shadow-glow hover:brightness-105;
+  }
+  .btn-ghost {
+    @apply btn border border-white/15 bg-white/5 text-sand hover:border-gold/40 hover:text-goldsoft;
+  }
+  .btn-soft {
+    @apply btn bg-white/10 text-sand hover:bg-white/15;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-medium uppercase tracking-[0.14em] text-sand/50;
+  }
+  .input {
+    @apply w-full rounded-xl border border-white/10 bg-night/80 px-4 py-3 text-sm text-sand outline-none transition placeholder:text-sand/30 focus:border-gold/60 focus:ring-2 focus:ring-gold/20;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-sand/70;
+  }
+  .section-title {
+    @apply text-2xl font-semibold tracking-tight text-sand sm:text-3xl;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.28em] text-gold/80;
+  }
+  .table-row {
+    @apply border-b border-white/5 last:border-0;
+  }
+}
+
+::selection {
+  background: rgba(217, 169, 74, 0.3);
+}
+
+/* thin scrollbars inside seat maps and chat */
+.thin-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}

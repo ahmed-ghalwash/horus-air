@@ -1,0 +1,16 @@
+services:
+  web:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: "file:/data/horus.db"
+      ADMIN_EMAIL: "${ADMIN_EMAIL:-admin@horusair.example}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-ChangeMe123!}"
+      SESSION_SECRET: "${SESSION_SECRET:-please-change-this-secret}"
+    volumes:
+      - horus-data:/data
+    restart: unless-stopped
+
+volumes:
+  horus-data:
